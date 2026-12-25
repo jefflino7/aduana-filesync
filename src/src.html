@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Aduana FileSync</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<style>
+:root{--bg:#fff;--ink:#14162b;--mut:#5c607a;--line:#dfe1ec;--soft:#f4f5fb;--ac:#3430a6;--ac2:#6a3fc4;--ok:#0a7048;--okb:#e2f4ec;--wa:#8a5200;--wab:#fff0d3;--er:#b3202c;--erb:#fde6e7}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 16px}
+button:hover:not(:disabled){border-color:var(--ac)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #a9a5f3;outline-offset:1px}
+.pri{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:600}
+.lk{border:0;background:none;padding:4px 8px;color:var(--ac);text-decoration:underline;text-underline-offset:3px}
+[hidden]{display:none!important}
+header{background:var(--ac);color:#fff;padding:16px 28px;display:flex;flex-wrap:wrap;gap:12px 32px;align-items:center}
+header h1{font-size:22px;margin:0;font-weight:600}
+.ref{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.ref label{font-size:15px}
+.ref input{width:184px;font-size:24px;font-weight:600;padding:6px 12px;border:2px solid #fff;border-radius:8px;background:#fff;color:var(--ink)}
+.ref input.bad{border-color:#ffb3b8;background:var(--erb)}
+#modal{font-size:15px}
+#novo{margin-left:auto;background:transparent;color:#fff;border-color:#8d8ae0}
+main{flex:1;display:flex;flex-direction:column;padding:24px 28px;width:100%}
+#drop{flex:1;min-height:340px;border:2px dashed #a3a1d8;border-radius:14px;background:var(--soft);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;padding:28px}
+body.over #drop,body.over #work{background:#e6e5fb;outline:3px solid var(--ac);outline-offset:4px;border-radius:14px}
+#drop h2{font-size:32px;line-height:1.15;margin:0;font-weight:600}
+#drop p{margin:0;color:var(--mut);max-width:58ch}
+.bts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.ex{font-size:15px}.ex b{color:var(--ink)}
+.msg{padding:10px 14px;border-radius:8px;background:var(--wab);color:var(--wa);margin-bottom:14px}
+.msg.er{background:var(--erb);color:var(--er)}.msg.ok{background:var(--okb);color:var(--ok)}
+.bar{display:flex;gap:10px 16px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.bar h2{font-size:20px;margin:0;font-weight:600;flex:1 1 260px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+.cols.pv{grid-template-columns:minmax(0,1.25fr) minmax(320px,1fr)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) 118px 88px;gap:6px 16px;align-items:center;padding:12px 10px;border-top:1px solid var(--line)}
+.row.sel{background:var(--soft)}
+.old{overflow-wrap:anywhere;color:var(--mut);font-size:15px;text-align:left;border:0;background:none;padding:4px 0;min-height:0;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.new{font-size:14px;color:var(--mut);overflow-wrap:anywhere;margin-top:4px}
+.why{font-size:14px;color:var(--mut)}.why.w{color:var(--er);font-weight:600}
+.cb{position:relative}
+.cb input{width:100%;min-height:44px;font-weight:600;padding:8px 12px;border:1px solid #b9bcd2;border-radius:8px;background:#fff}
+.no .cb input{border:2px solid var(--er)}
+.cb ul{position:absolute;z-index:9;left:0;right:0;top:calc(100% + 3px);max-height:290px;overflow:auto;margin:0;padding:5px;list-style:none;background:#fff;border:1px solid #b9bcd2;border-radius:8px;box-shadow:0 10px 28px #14162b2e}
+.cb ul.up{top:auto;bottom:calc(100% + 3px)}
+.cb li{padding:8px 10px;border-radius:5px;cursor:pointer;font-size:15px}
+.cb li[aria-selected=true]{background:var(--ac);color:#fff}
+.tag{font-size:14px;font-weight:600;border-radius:20px;padding:3px 11px;justify-self:start;white-space:nowrap}
+.t-ok{background:var(--okb);color:var(--ok)}.t-co{background:var(--wab);color:var(--wa)}.t-no{background:var(--erb);color:var(--er)}.t-le{background:var(--soft);color:var(--mut)}
+aside{border:1px solid var(--line);border-radius:10px;overflow:hidden;position:sticky;top:16px;height:calc(100vh - 200px);min-height:380px;display:flex;flex-direction:column;background:var(--soft)}
+aside div{display:flex;align-items:center;gap:8px;padding:4px 6px 4px 14px;font-size:15px;background:#fff}
+aside div span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+aside iframe{flex:1;border:0;width:100%}aside img{flex:1;object-fit:contain;width:100%;min-height:0}aside p{margin:auto;color:var(--mut);padding:20px}
+.dest{display:flex;gap:10px 14px;flex-wrap:wrap;align-items:center;padding:16px 0;border-top:1px solid var(--line);position:sticky;bottom:0;background:#fff;z-index:5}
+.dest #onde{flex:1 1 280px;font-size:15px;overflow-wrap:anywhere}
+.dest select{font:inherit;padding:8px;min-height:44px;max-width:100%;border-radius:8px;border:1px solid #b9bcd2;background:#fff}
+#fim ul{padding-left:20px;columns:2 320px;gap:40px}#fim li{break-inside:avoid;overflow-wrap:anywhere;margin:4px 0}#fim h2{font-size:28px;margin:0 0 6px}
+footer{display:flex;gap:12px;align-items:center;padding:12px 28px;border-top:1px solid var(--line);font-size:14px;color:var(--mut)}
+footer span{flex:1}
+.jl{width:34px;height:34px}
+@media(max-width:900px){.cols.pv{grid-template-columns:minmax(0,1fr)}aside{position:static;height:60vh}.row{grid-template-columns:minmax(0,1fr) auto}.row>.q{grid-column:1/-1}main,header,footer{padding-inline:16px}#novo{margin-left:0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style></head><body>
+<header><h1>Aduana FileSync</h1>
+<div class="ref"><label for="ref">Processo</label><input id="ref" placeholder="AI-26/0000" autocomplete="off" spellcheck="false" maxlength="10"><span id="modal" role="status"></span></div>
+<button id="novo" hidden>Novo processo</button></header>
+<main>
+<div id="msg" class="msg" role="status" hidden></div>
+<section id="drop"><h2>Solte aqui os documentos do processo</h2>
+<p>O sistema lê cada arquivo e dá a ele o nome do tipo cadastrado no Sigraweb. Você só confere e salva.</p>
+<div class="bts"><button class="pri" id="pick">Escolher arquivos</button><button id="pasta">Arrumar uma pasta que já existe</button></div>
+<p class="ex">Exemplo: <b>scan_0231 final.pdf</b> vira <b>DUIMP-AI0000.pdf</b></p><p class="ex" id="inst">Para anexar direto no Sigraweb: 1. tenha o <a href="https://www.tampermonkey.net/">Tampermonkey</a> no Chrome; 2. <a href="aduana-filesync.user.js">instale o robô do FileSync</a>; 3. abra um processo e solte os documentos.</p></section>
+<section id="work" hidden>
+<div class="bar"><h2 id="tit"></h2><button id="mais">Adicionar arquivos</button></div>
+<div class="cols" id="cols"><div id="rows"></div><aside id="prev" hidden><div><span id="pvn"></span><button class="lk" id="pvx">Fechar</button></div></aside></div>
+<div class="dest"><div id="onde"></div><button id="troca">Escolher pasta</button><button id="zip">Baixar ZIP</button><button class="pri" id="salvar">Salvar</button></div>
+</section>
+<section id="fim" hidden></section>
+<input type="file" id="f" multiple hidden>
+</main>
+<footer><span>Os documentos são lidos e renomeados neste computador. Nenhum arquivo é enviado para a internet.</span>
+<svg class="jl" viewBox="0 0 40 40" role="img" aria-label="JL Sistemas"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="#2743b8"/><stop offset="1" stop-color="#6a3fc4"/></linearGradient></defs><circle cx="20" cy="20" r="18.5" fill="none" stroke="url(#g)"/><text x="20" y="26.5" text-anchor="middle" font-family="Didot,'Bodoni MT','Playfair Display',Georgia,serif" font-size="18" fill="url(#g)">JL</text></svg></footer>
+<script>/*PDFJS*/</script>
+<script type="text/plain" id="pdfw">/*PDFW*/</script>
+<script>
+{
+/* ============ PADRÃO: só o responsável altera (vale para todos) ============ */
+// Nome do arquivo: tipo + processo sem ano no final. Ex.: "DUIMP-AI0000.pdf"
+const nomePadrao=(tipo,ref)=>tipo+(ref?'-'+ref.slice(0,2)+ref.slice(-4):'');
+// Sigraweb > Configurações > Empresa > Documentos > Tipos (vídeo de 25/12/2026). Grafia igual à do Sigraweb.
+const TIPOS=`01-FATURA ADUANA
+02-NF ADUANA
+ARMAZENAGEM
+ARMAZENAGEM FRONTEIRA
+ARMAZENAGEM-EADI
+ARMAZENAGEM-EADI-COMP PGTO
+ARMAZENAGEM-EADI-NF
+ARMAZENAGEM-EADI-RECIBO
+ARMAZENAGEM-GRU/VCP-COMP PGTO
+ARMAZENAGEM-GRU/VCP-NF
+ARMAZENAGEM-GRU/VCP-RECIBO
+ARMAZENAGEM-STS-COMP PTGO
+ARMAZENAGEM-STS-NF
+ARMAZENAGEM-STS-RECIBO
+BOLETO CONSULARIZAÇÃO/DOC
+CAP-LIB - COMP DE PGTO
+CAP-LIB - NF
+CAP-LIB - RECIBO
+CATÁLOGO
+CERT. DE ORIGEM
+CERT. DE ORIGEM - COMP. PGTO
+CERT. DE ORIGEM - RECIBO
+CERT. SEGURO ORIGINAL ENV. STS
+CERTIFICADO DE ANÁLISE
+CERTIFICADO DE DEPOSITO LACHMANN
+CERTIFICADO DE FUMIGAÇÃO
+CERTIFICADO DE INSPEÇÃO
+Conferência do Processo Detalhado
+Conhecimento de Embarque
+CONTRATO DE CÂMBIO
+CONTRATO DE LOCAÇÃO
+CONTRATO FEIRA
+DACTE-CLIENTE-TERMINAL
+DACTE-EADI
+DAE - FATURA
+DAPE-FATURA
+DAPE-NF
+DDG - DECLARATION FOR DANGEROUS GOODS
+DEFERIMENTO-ICMS
+DEMURRAGE - FATURA
+DEMURRAGE - RECIBO
+DESEMBARAÇO EXPORTAÇÃO - BOLETO
+DESEMBARAÇO EXPORTAÇÃO - COMP DE PGTO
+DIAGNÓSTICO 024 DO AC
+DOC. CONSULARIZADO
+DOC. FATURAMENTO
+DOSSIÊ-EXTRATO
+DTA - CERT. DE DESEMBARAÇO
+DUE
+DUIMP
+ESCOLTA NF
+ESCOLTA RECIBO/COMP PGTO
+EX PUBLICADO
+EXONERAÇÃO-GUIA
+EXTRATO AC BAIXADO
+EXTRATO CE MERCANTE
+EXTRATO DOSSIÊ
+FICHA EMERGENCIA
+FRETE (AGENTE) - BOLETO
+FRETE (AGENTE) - COMP DE PGTO
+FRETE (AGENTE) - FATURA
+FRETE (AGENTE) - NF
+FRETE (AGENTE) - RECIBO
+FRETE AGENTE - NOTA DEBITO
+GCOMP-ICMS
+ICMS-COMP PGTO
+ICMS-COMP PGTO-COMPLEMENTAR
+ICMS-GUIA
+ICMS-GUIA COMPLEMENTAR
+INMETRO - BOLETO
+INMETRO-IBAMA-EXERCITO - BOLETO
+INMETRO-IBAMA-EXERCITO - COMP DE PGTO
+INSPEÇÃO NÃO INVASIVA - COMP DE PGTO
+INSPEÇÃO NÃO INVASIVA - FATURA
+INSPEÇÃO NÃO INVASIVA - NF
+INSTRUÇÕES DI
+LAUDO DESTRUIÇÃO
+LAUDO TÉCNICO
+LAUDO TÉCNICO - COMP DE PGTO
+LPCO
+MSDS - FICHA DE EMERGÊNCIA
+NF ENTRADA
+NF ENTRADA - CC-e
+NF SAÍDA
+NF SAÍDA-CC-e
+OUTROS
+PAGAMENTO FRETE / TAXAS A CIA
+PEDIDO COMPENSAÇÃO-ICMS
+PEDIDO DE EX-SEI
+RASTREIO-EXPORTAÇÃO
+REC AFRMM
+REC AFRMM - ISENÇÃO MERCOSUL
+REC AFRMM - SUSPENSÃO DRAWBACK
+REC. INSPEÇÃO/EXPURGA Nº
+S.D.A.
+SEGURO - BOLETO
+SEGURO - CERTIFICADO
+TAXA ANVISA
+TERMO CONTAINER SOLICITADO
+TRANSPORTE - DACTE
+TRANSPORTE - FATURA
+TRANSPORTE - NF
+TRANSPORTE - RECIBO
+TX. DESCONSOLIDAÇÃO - BOLETO
+TX. DESCONSOLIDAÇÃO - COMP. PAGTO
+TX. DESCONSOLIDAÇÃO - FATURA
+TX. DESCONSOLIDAÇÃO - NOTA DEBITO
+TX. DESCONSOLIDAÇÃO - RECIBO`.split('\n')
+// Tipos nativos do Sigraweb. Os três primeiros da importação geram sozinhos os Docs instrução da DUIMP,
+// mas só com esta grafia exata: Conhecimento de Embarque, Fatura Comercial, Romaneio de Carga (packing list)
+.concat(['Fatura Comercial','Romaneio de Carga (packing list)','Documentos - Outros','Numerário']);
+const MODAL={AI:'Importação aérea',MI:'Importação marítima',MR:'Importação rodoviária',ER:'Exportação rodoviária',EM:'Exportação marítima',EA:'Exportação aérea'};
+
+/* ============ Reconhecimento ============ */
+const norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9]+/g,' ').trim();
+const FORMA={ // forma do documento
+ COMP:/\b(COMP(ROVANTE)?S?( DE)? (PGTO|PTGO|PAGTO|PAG|PAGAMENTO|TED|PIX|TRANSFERENCIA)|COMPROVANTE|COMP|PIX|TED)\b/,
+ BOLETO:/\b(BOLETO|FICHA DE COMPENSACAO|LINHA DIGITAVEL|RECIBO DO PAGADOR|RECIBO DO SACADO)\b/,
+ ND:/\b(NOTA (DE )?DEBITO|DEBIT NOTE)\b/,
+ NF:/\b(NFS?|NFS? ?E|NOTA FISCAL|DANFE|DANFSE)\b/,
+ RECIBO:/\b(RECIBO|RECEIPT)\b/,
+ FATURA:/\b(FATURA|INVOICE)\b/};
+const OD='(D[EOA]S? )?';
+// assunto: [regex, {forma: tipo, '': tipo sem forma}]
+const ASSUNTO=[
+ [/\b(CAP ?LIB|CAPATAZIAS?|LIBERACAO DE BL|TAXA DE LIBERACAO)\b/,{COMP:'CAP-LIB - COMP DE PGTO',NF:'CAP-LIB - NF',RECIBO:'CAP-LIB - RECIBO'}],
+ [/\bDEMURRAGE|SOBREESTADIA\b/,{FATURA:'DEMURRAGE - FATURA',ND:'DEMURRAGE - FATURA',BOLETO:'DEMURRAGE - FATURA',RECIBO:'DEMURRAGE - RECIBO'}],
+ [/\bDESCONSOLIDACAO|DESCONSOL\b/,{BOLETO:'TX. DESCONSOLIDAÇÃO - BOLETO',COMP:'TX. DESCONSOLIDAÇÃO - COMP. PAGTO',FATURA:'TX. DESCONSOLIDAÇÃO - FATURA',ND:'TX. DESCONSOLIDAÇÃO - NOTA DEBITO',RECIBO:'TX. DESCONSOLIDAÇÃO - RECIBO'}],
+ [/\bINSPECAO NAO INVASIVA|ESCANEAMENTO|SCANNER\b/,{COMP:'INSPEÇÃO NÃO INVASIVA - COMP DE PGTO',FATURA:'INSPEÇÃO NÃO INVASIVA - FATURA',NF:'INSPEÇÃO NÃO INVASIVA - NF'}],
+ [/\bESCOLTA\b/,{NF:'ESCOLTA NF',RECIBO:'ESCOLTA RECIBO/COMP PGTO',COMP:'ESCOLTA RECIBO/COMP PGTO'}],
+ [/\b(CERT(IFICADO)? (DE )?ORIGEM|CERTIFICATE OF ORIGIN)\b/,{'':'CERT. DE ORIGEM',COMP:'CERT. DE ORIGEM - COMP. PGTO',RECIBO:'CERT. DE ORIGEM - RECIBO'}],
+ [/\b(ICMS|GARE|GNRE)( [A-Z]+)* COMPL(EMENTAR)?\b|\bCOMPL(EMENTAR)?( DE)? ICMS\b/,{'':'ICMS-GUIA COMPLEMENTAR',COMP:'ICMS-COMP PGTO-COMPLEMENTAR'},6],
+ [/\b(ICMS|GARE|GNRE)\b/,{'':'ICMS-GUIA',COMP:'ICMS-COMP PGTO'}],
+ [/\b(IBAMA|EXERCITO)\b/,{BOLETO:'INMETRO-IBAMA-EXERCITO - BOLETO',COMP:'INMETRO-IBAMA-EXERCITO - COMP DE PGTO'}],
+ [/\bINMETRO\b/,{BOLETO:'INMETRO - BOLETO',COMP:'INMETRO-IBAMA-EXERCITO - COMP DE PGTO'}],
+ [/\bLAUDO( TECNICO)?\b/,{'':'LAUDO TÉCNICO',COMP:'LAUDO TÉCNICO - COMP DE PGTO'}],
+ [/\bDESEMBARACO (DE )?EXPORTACAO\b/,{BOLETO:'DESEMBARAÇO EXPORTAÇÃO - BOLETO',COMP:'DESEMBARAÇO EXPORTAÇÃO - COMP DE PGTO'}],
+ [/\bDAPE\b/,{'':'DAPE-FATURA',FATURA:'DAPE-FATURA',NF:'DAPE-NF'}],
+ [/\b(SEGURO|APOLICE|INSURANCE)\b/,{BOLETO:'SEGURO - BOLETO','':'SEGURO - CERTIFICADO'}],
+ [/\b(FRETE|FREIGHT|AGENTE( DE CARGA)?)\b/,{BOLETO:'FRETE (AGENTE) - BOLETO',COMP:'FRETE (AGENTE) - COMP DE PGTO',FATURA:'FRETE (AGENTE) - FATURA',NF:'FRETE (AGENTE) - NF',RECIBO:'FRETE (AGENTE) - RECIBO',ND:'FRETE AGENTE - NOTA DEBITO'}],
+ [/\b(TRANSPORTE|TRANSPORTADORA|FRETE RODOVIARIO)\b/,{FATURA:'TRANSPORTE - FATURA',NF:'TRANSPORTE - NF',RECIBO:'TRANSPORTE - RECIBO'}]];
+// documento próprio: [tipo, regex no nome, regex no conteúdo (título)]
+const UNICO=[
+ ['DUIMP',/\bDUIMP\b/,/\b(EXTRATO (DA )?DUIMP|DECLARACAO UNICA DE IMPORTACAO|NUMERO DA DUIMP)\b/],
+ ['DUE',/\bDU ?E\b/,/\b(EXTRATO (DA )?DU ?E|DECLARACAO UNICA DE EXPORTACAO)\b/],
+ ['Fatura Comercial',/\b(COMMERCIAL INVOICE|FATURA COMERCIAL|INVOICE|INV)\b/,/\b(COMMERCIAL INVOICE|FATURA COMERCIAL)\b/],
+ ['Romaneio de Carga (packing list)',/\b(PACKING( LIST)?|ROMANEIO|PL)\b/,/\b(PACKING LIST|ROMANEIO DE CARGA)\b/],
+ ['Documentos - Outros',/\bPRE ?DI\b/,null],
+ ['Numerário',/\bNUMERARIO\b/,/\bSOLICITACAO DE NUMERARIO\b/],
+ ['Conhecimento de Embarque',/\b([HM]?BL|BILL OF LADING|SEA ?WAYBILL|[HM]?AWB|AIR ?WAYBILL|CRT|CONHECIMENTO( DE EMBARQUE)?)\b/,/\b(BILL OF LADING|SEA ?WAYBILL|AIR ?WAYBILL|CONHECIMENTO DE TRANSPORTE INTERNACIONAL|CARTA DE PORTE)\b/],
+ ['EXTRATO CE MERCANTE',/\b(CE MERCANTE|EXTRATO CE|CE)\b/,/\b(CE MERCANTE|CONHECIMENTO ELETRONICO)\b.*\b(MANIFESTO|MARINHA MERCANTE|SISCOMEX CARGA)\b/],
+ ['REC AFRMM - ISENÇÃO MERCOSUL',/\bAFRMM\b.*\b(ISENCAO|MERCOSUL)\b/,/\bAFRMM\b.*\bISENCAO\b.*\bMERCOSUL\b/],
+ ['REC AFRMM - SUSPENSÃO DRAWBACK',/\bAFRMM\b.*\b(SUSPENSAO|DRAWBACK)\b/,/\bAFRMM\b.*\bSUSPENSAO\b.*\bDRAWBACK\b/],
+ ['REC AFRMM',/\bAFRMM\b/,/\b(PAGAMENTO|QUITACAO|RECIBO)( D[OEA])? (AFRMM|TUM)\b/],
+ ['LPCO',/\b(LPCO|LI|LICENCA DE IMPORTACAO)\b/,/\b(LPCO|LICENCAS PERMISSOES CERTIFICADOS)\b/],
+ ['GCOMP-ICMS',/\bGCOMP\b/,/\bGCOMP\b/],
+ ['PEDIDO COMPENSAÇÃO-ICMS',/\bPEDIDO (DE )?COMPENSACAO\b/,/\bPEDIDO DE COMPENSACAO\b/],
+ ['DEFERIMENTO-ICMS',/\bDEFERIMENTO\b/,/\bDEFERIMENTO\b.*\bICMS\b/],
+ ['EXONERAÇÃO-GUIA',/\b(EXONERACAO|GLME)\b/,/\b(GLME|GUIA PARA LIBERACAO DE MERCADORIA ESTRANGEIRA)\b/],
+ ['MSDS - FICHA DE EMERGÊNCIA',/\b(MSDS|FISPQ|SDS|FDS)\b/,/\b(MATERIAL SAFETY DATA SHEET|SAFETY DATA SHEET|FISPQ|FICHA (DE|COM) (DADOS|INFORMACOES) DE SEGURANCA)\b/],
+ ['FICHA EMERGENCIA',/\bFICHA (DE )?EMERGENCIA\b/,/\bFICHA DE EMERGENCIA\b/],
+ ['DDG - DECLARATION FOR DANGEROUS GOODS',/\b(DDG|DGD|DANGEROUS GOODS)\b/,/\bDECLARATION (FOR|OF) DANGEROUS GOODS\b/],
+ ['CERTIFICADO DE ANÁLISE',/\b(CERT(IFICADO)? (DE )?ANALISE|COA|CERTIFICATE OF ANALYSIS)\b/,/\b(CERTIFICADO DE ANALISE|CERTIFICATE OF ANALYSIS)\b/],
+ ['CERTIFICADO DE FUMIGAÇÃO',/\b(FUMIGACAO|FUMIGATION)\b/,/\b(CERTIFICADO DE FUMIGACAO|FUMIGATION CERTIFICATE)\b/],
+ ['CERTIFICADO DE INSPEÇÃO',/\bCERT(IFICADO)? (DE )?INSPECAO\b/,/\b(CERTIFICADO DE INSPECAO|INSPECTION CERTIFICATE)\b/],
+ ['CERTIFICADO DE DEPOSITO LACHMANN',/\bLACHMANN\b/,/\bLACHMANN\b.*\bDEPOSITO\b/],
+ ['CONTRATO DE CÂMBIO',/\b(CONTRATO (DE )?CAMBIO|CAMBIO|SWIFT)\b/,/\bCONTRATO DE CAMBIO\b/],
+ ['CONTRATO DE LOCAÇÃO',/\bCONTRATO (DE )?LOCACAO\b/,/\bCONTRATO DE LOCACAO\b/],
+ ['CONTRATO FEIRA',/\bCONTRATO (DE |DA )?FEIRA\b/,null],
+ ['CATÁLOGO',/\bCATALOGO\b/,null],
+ ['LAUDO DESTRUIÇÃO',/\bDESTRUICAO\b/,/\b(LAUDO|TERMO|CERTIFICADO) DE DESTRUICAO\b/],
+ ['DTA - CERT. DE DESEMBARAÇO',/\bDTA\b/,/\bDECLARACAO DE TRANSITO ADUANEIRO\b/],
+ ['DAE - FATURA',/\bDAE\b/,null],
+ ['DIAGNÓSTICO 024 DO AC',/\bDIAGNOSTICO\b/,null],
+ ['EXTRATO AC BAIXADO',/\b(EXTRATO AC|AC BAIXADO|ATO CONCESSORIO)\b/,/\bATO CONCESSORIO\b/],
+ ['EXTRATO DOSSIÊ',/\bDOSSIE\b/,/\b(EXTRATO|NUMERO) DO DOSSIE\b/],
+ ['PEDIDO DE EX-SEI',/\bPEDIDO (DE )?EX\b/,null],
+ ['EX PUBLICADO',/\bEX (TARIFARIO|PUBLICADO)\b/,/\bRESOLUCAO GECEX\b/],
+ ['INSTRUÇÕES DI',/\bINSTRUC(AO|OES)\b/,/\bINSTRUCOES (DE|PARA) (DESEMBARACO|DI|DUIMP)\b/],
+ ['S.D.A.',/\b(S D A|SDA|GRH)\b/,/\b(SINDASP|GUIA DE RECOLHIMENTO DE HONORARIOS|SINDICATO DOS DESPACHANTES)\b/],
+ ['TAXA ANVISA',/\b(ANVISA|GRU ANVISA)\b/,/\bTAXA DE FISCALIZACAO\b.*\bANVISA\b/],
+ ['TERMO CONTAINER SOLICITADO',/\bTERMO (DE )?(CONTAINER|DEVOLUCAO|RESPONSABILIDADE)\b/,/\bTERMO DE (DEVOLUCAO|RESPONSABILIDADE)\b.*\bCONTAINER\b/],
+ ['REC. INSPEÇÃO/EXPURGA Nº',/\bEXPURG[AO]\b/,/\bEXPURGO\b/],
+ ['RASTREIO-EXPORTAÇÃO',/\b(RASTREIO|TRACKING)\b/,null],
+ ['BOLETO CONSULARIZAÇÃO/DOC',/\bBOLETO\b.*\bCONSULARIZACAO\b/,/\bBOLETO\b.*\bCONSULARIZACAO\b/],
+ ['DOC. CONSULARIZADO',/\bCONSULARIZAD[OA]\b/,null],
+ ['DOC. FATURAMENTO',/\bDOC(UMENTO)?S? (DE )?FATURAMENTO\b/,null],
+ ['Conferência do Processo Detalhado',/\bCONFERENCIA\b/,/\bCONFERENCIA DO PROCESSO\b/],
+ ['TRANSPORTE - DACTE',/\b(DACTE|CT ?E|CTE)\b/,/\b(DACTE|DOCUMENTO AUXILIAR DO CONHECIMENTO DE TRANSPORTE)\b/],
+ ['PAGAMENTO FRETE / TAXAS A CIA',/\b(TAXAS? (A )?CIA|FRETE CIA)\b/,null],
+ ['01-FATURA ADUANA',/\bFATURA ADUANA\b/,null],
+ ['02-NF ADUANA',/\bNF ADUANA\b/,/\bPRESTADOR DE SERVICOS\b.{0,160}\bADUANA PROJETOS\b/]];
+const CONH='Conhecimento de Embarque'; // BL, AWB e CRT: sempre este nome (decisão de 25/12/2026)
+const PORNOME=new Map(TIPOS.map(t=>[norm(t),t]));for(const a of['BL','HBL','MBL','AWB','HAWB','MAWB','CRT'])PORNOME.set(a,CONH);
+const BUSCA=new Map(TIPOS.map(t=>[t,norm(t)+(t===CONH?' BL HBL MBL AWB HAWB MAWB CRT':'')]));
+const limpaRef=s=>s.replace(/_/g,' ').replace(/\b(AI|MI|MR|ER|EM|EA)[ -]?\d{2}[ -/_]?\d{4}\b/gi,' ').replace(/\b(AI|MI|MR|ER|EM|EA)-?\d{4}\b/gi,' ');
+const semNum=s=>s.replace(/\s*\(\d+\)$/,'');
+const SIGRA=/^(.+) - \d{5,9} - \d{5,9}$/; // "Fatura Comercial - 123456 - 1000001 - 2000002"
+const tipoBaixado=stem=>{const m=SIGRA.exec(stem);if(!m)return'';const n=norm(m[1])+' ';return TIPOS.filter(t=>n.startsWith(norm(t)+' ')).sort((a,b)=>b.length-a.length)[0]||''};
+const tipoExato=stem=>tipoBaixado(stem)||PORNOME.get(norm(semNum(limpaRef(stem).replace(/^[\s_-]+/,''))));
+const lerAp=()=>{try{return JSON.parse(localStorage.getItem('fs-aprendido')||'{}')}catch{return{}}};
+const chave=stem=>norm(limpaRef(stem)).replace(/\b\S*\d\S*\b/g,' ').replace(/\b(SCAN|SCANNER|IMG|IMAGE|IMAGEM|WHATSAPP|AT|PDF|DOC|DOCUMENTO|DOCS|ARQUIVO|FINAL|NOVO|COPIA|DE|DO|DA|DIGITALIZADO|DIGITALIZACAO|PAGE|PAGINA|ANEXO|FOTO|V|SEM|TITULO)\b/g,' ').replace(/ +/g,' ').trim();
+const aprender=(stem,t)=>{const k=chave(stem);if(k.length<4)return;try{const m=lerAp();m[k]=t;localStorage.setItem('fs-aprendido',JSON.stringify(m))}catch{}};
+
+function reconhecer(stem,texto,pref){
+ const ex=tipoExato(stem);if(ex)return{t:ex,p:100,w:'nome já no padrão'};
+ const ap=lerAp()[chave(stem)];if(ap&&TIPOS.includes(ap))return{t:ap,p:96,w:'você já corrigiu um parecido'};
+ const n=norm(limpaRef(stem)),x=norm(texto).slice(0,9000),topo=x.slice(0,700),P={};
+ const soma=(t,p,w)=>{if(TIPOS.includes(t)&&(!P[t]||P[t].p<p))P[t]={t,p,w}};
+ const forma=(s,ini)=>Object.keys(FORMA).filter(k=>FORMA[k].test(s));
+ const fn=forma(n),fx=forma(topo),fa=forma(x);
+ for(const[t,rn,rx]of UNICO){
+  if(rn.test(n)&&!(fn.includes('COMP')||fn.includes('BOLETO')&&!/BOLETO/.test(t)))soma(t,rn.source.length<14&&n.length>40?74:86,'pelo nome');
+  if(rx){if(rx.test(topo))soma(t,fx.includes('COMP')||fx.includes('BOLETO')?50:84,'pelo conteúdo');else if(rx.test(x))soma(t,46,'pelo conteúdo')}}
+ for(const[r,m,extra=0]of ASSUNTO){
+  const an=r.test(n),at=r.test(topo),ax=r.test(x);if(!an&&!at&&!ax)continue;
+  const base=(an?46:at?32:18)+extra;
+  for(const k in m){
+   if(k===''){if(!fn.length&&!(fx.includes('COMP')||fx.includes('BOLETO')))soma(m[k],base+(an?34:at?28:12),an?'pelo nome':'pelo conteúdo');continue}
+   const f=fn.includes(k)?40:fn.length?0:fx.includes(k)?34:fa.includes(k)?18:0;
+   if(f)soma(m[k],base+f,an?'pelo nome':'pelo conteúdo')}}
+ // armazenagem: local pelo texto; sem local, pelo modal do processo
+ if(/\bARMAZENAGEM\b/.test(n+' '+x)){
+  const an=/\bARMAZENAGEM\b/.test(n),b=an?46:/\bARMAZENAGEM\b/.test(topo)?32:16,s=n+' '+x;
+  let l=/\b(EADI|PORTO SECO|CLIA)\b/.test(s)?'EADI':/\b(GRU|VCP|GUARULHOS|VIRACOPOS)\b/.test(s)?'GRU/VCP':/\b(STS|SANTOS|BTP|TECON|DP WORLD|EMBRAPORT|ECOPORTO)\b/.test(s)?'STS':'';
+  const certo=!!l;if(!l)l=pref[0]!=='A'&&pref[1]==='R'?'':pref==='AI'||pref==='EA'?'GRU/VCP':pref==='MI'||pref==='EM'?'STS':'';
+  const fs=fn.length?fn:fx.length?fx:fa,k=['COMP','NF','RECIBO'].find(k=>fs.includes(k));
+  if(l&&k)soma('ARMAZENAGEM-'+l+'-'+({COMP:l==='STS'?'COMP PTGO':'COMP PGTO',NF:'NF',RECIBO:'RECIBO'})[k],b+(certo?42:22),certo?'pelo local e forma':'local suposto pelo modal');
+  else soma(l==='EADI'?'ARMAZENAGEM-EADI':'ARMAZENAGEM',b+20,an?'pelo nome':'pelo conteúdo')}
+ // notas fiscais e cartas de correção
+ const nf=fn.includes('NF')||fx.includes('NF')&&!fn.length;
+ const cc=/\b(CC ?E|CARTA DE CORRECAO)\b/.test(n+' '+topo);
+ if(nf||cc){const s=n+' '+x.slice(0,2500),
+  ent=/\bENTRADA\b/.test(n)?1:/\bSAIDA\b/.test(n)?-1:/\bNATUREZA D[AE] OPERACAO.{0,60}\b(IMPORTACAO|ENTRADA)|COMPRA.{0,30}IMPORTACAO|CFOP.{0,8}\b3\d{3}\b|NF ?E ENTRADA/.test(s)?1:/\b(REMESSA|VENDA|NF ?E SAIDA)\b/.test(s)?-1:0;
+  const certo=/\b(ENTRADA|SAIDA)\b/.test(n);
+  if(ent)soma('NF '+(ent>0?'ENTRADA':'SAÍDA')+(cc?(ent>0?' - CC-e':'-CC-e'):''),certo?88:78,certo?'pelo nome':'pelo conteúdo');
+  else if(nf)soma('NF ENTRADA',40,'')}
+ const exp=pref[0]==='E';
+ for(const t in P){if(exp?t==='DUIMP'||/^NF ENTRADA|INSTRUÇÕES DI/.test(t):t==='DUE'||/EXPORTAÇÃO/.test(t))P[t].p-=25;}
+ const o=Object.values(P).sort((a,b)=>b.p-a.p);
+ if(!o[0]||o[0].p<45)return{t:'',p:0,w:'não reconhecido',alt:o.slice(0,4).map(a=>a.t)};
+ if(o[1]&&o[0].p-o[1].p<6)o[0].p=Math.min(o[0].p,70);
+ return{...o[0],alt:o.slice(1,5).map(a=>a.t)}}
+
+/* ============ Leitura dos arquivos ============ */
+pdfjsLib.GlobalWorkerOptions.workerSrc=URL.createObjectURL(new Blob([document.getElementById('pdfw').textContent],{type:'text/javascript'}));
+let ocr;
+const pedirOcr=()=>ocr||=(async()=>{await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';s.onload=ok;s.onerror=no;document.head.append(s)});return Tesseract.createWorker('por')})().catch(e=>{ocr=null;throw e});
+let fila=Promise.resolve();
+const lerImg=im=>fila=fila.catch(()=>{}).then(async()=>(await(await pedirOcr()).recognize(im)).data.text);
+async function lerTexto(f){
+ const e=ext(f.name).toLowerCase();
+ if(e==='.pdf'){
+  const d=await pdfjsLib.getDocument({data:await f.arrayBuffer(),isEvalSupported:false}).promise;
+  try{let s='';for(let i=1;i<=Math.min(2,d.numPages);i++)s+=' '+(await(await d.getPage(i)).getTextContent()).items.map(a=>a.str).join(' ');
+   if(norm(s).length>=40)return{s};
+   const p=await d.getPage(1),v0=p.getViewport({scale:1}),v=p.getViewport({scale:Math.min(3,1700/v0.width)}),c=document.createElement('canvas');c.width=v.width;c.height=v.height;
+   await p.render({canvasContext:c.getContext('2d'),viewport:v}).promise;
+   return{s:'',img:c}}finally{setTimeout(()=>d.destroy(),500)}}
+ if(/^\.(jpe?g|png|bmp|webp)$/.test(e))return{s:'',img:f};
+ if(e==='.xml'){const t=await f.text();const s=/<(nfeProc|NFe)\b/.test(t)?'NOTA FISCAL NATUREZA DA OPERACAO '+(/<natOp>([^<]*)/.exec(t)?.[1]||'')+(/<tpNF>0/.test(t)?' NFE ENTRADA ':' NFE SAIDA '):/<cteProc|<CTe\b/.test(t)?'DACTE ':'';return{s:s+t.replace(/<[^>]+>/g,' ').slice(0,9000)}}
+ if(/^\.(txt|csv|eml|html?)$/.test(e))return{s:(await f.slice(0,60000).text()).replace(/<[^>]+>/g,' ')};
+ return{s:''}}
+
+/* ============ Estado ============ */
+const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const ext=n=>/\.[^.\s]{1,8}$/.exec(n)?.[0]||'',stemDe=n=>n.slice(0,n.length-ext(n).length);
+// no texto exige o código junto ("em 12/2026" não é processo); em nome de arquivo ou pasta aceita espaço
+const RXT=/(?<![A-Z0-9])(AI|MI|MR|ER|EM|EA)(?: ?- ?|_)?(\d{2}) ?[_\/-]? ?(\d{4})(?!\d)/gi,RXN=/(?<![A-Z0-9])(AI|MI|MR|ER|EM|EA)[ _-]*(\d{2})[ _\/-]?(\d{4})(?!\d)/gi;
+const refs=(s,texto)=>[...String(s).matchAll(texto?RXT:RXN)].map(m=>`${m[1].toUpperCase()}-${m[2]}/${m[3]}`);
+const refOk=()=>/^(AI|MI|MR|ER|EM|EA)-\d{2}\/\d{4}$/.test($('ref').value);
+const pref=()=>refOk()?$('ref').value.slice(0,2):'  ';
+let itens=[],dirIn=null,raiz=null,alvo=null,achados=[],sel=null,ocupado=false,refMan=false,seq=0;
+const temPasta=!!window.showDirectoryPicker;
+const aviso=(t,c='')=>{$('msg').hidden=!t;$('msg').textContent=t||'';$('msg').className='msg '+c};
+const seguro=t=>t.replace(/[\/\\]/g,'-').replace(/[<>:"|?*]/g,'').replace(/[ .]+$/,'');
+const baseNome=t=>nomePadrao(seguro(t),refOk()?$('ref').value:'');
+const lc=s=>s.normalize('NFC').toLowerCase();
+
+function nomear(existentes=new Set){ // nunca repete nem sobrescreve
+ const us=new Set(existentes);
+ for(const i of itens){i.novo='';i.pronto=false;if(!i.t||!dirIn)continue;
+  const b=baseNome(i.t),s=stemDe(i.f.name);if((s===b||s.startsWith(b)&&/^\(\d+\)$/.test(s.slice(b.length)))&&!us.has(lc(i.f.name))){i.novo=i.f.name;i.pronto=true;us.add(lc(i.novo))}}
+ for(const i of itens){if(!i.t||i.novo)continue;const b=baseNome(i.t),e=ext(i.f.name).toLowerCase();let k=1,n=b+e;while(us.has(lc(n)))n=`${b}(${++k})${e}`;us.add(lc(n));i.novo=n}}
+
+async function sha(f){return[...new Uint8Array(await crypto.subtle.digest('SHA-256',await f.arrayBuffer()))].map(b=>b.toString(16).padStart(2,'0')).join('')}
+const lixo=n=>/^(\.|~\$|desktop\.ini$|thumbs\.db$)/i.test(n);
+async function adicionar(fs,nomePasta=''){
+ $('fim').hidden=true;aviso('');
+ const novos=[],rep=[];
+ for(const x of fs){const f=x.f||x;if(lixo(f.name)||!f.size)continue;
+  const h=await sha(f).catch(()=>f.name+f.size),ig=itens.concat(novos).find(i=>i.h===h);
+  if(ig&&!dirIn){rep.push(f.name);continue}
+  novos.push({id:++seq,f,h,fh:x.fh,t:'',p:0,w:'',lendo:true,ig:ig?ig.f.name:''})}
+ if(!novos.length&&!itens.length){dirIn=null;aviso(rep.length?'':'Nenhum documento encontrado.');return tela()}
+ itens.push(...novos);
+ if(rep.length)aviso(`Arquivo repetido, não incluído: ${rep.join(', ')}`);
+ if(!refOk()){const r=refs(nomePasta)[0]||novos.flatMap(i=>refs(i.f.name))[0];if(r)porRef(r)}
+ tela();
+ await Promise.all(novos.map(async i=>{
+  let r={s:''};try{r=await lerTexto(i.f)}catch{i.err=true}
+  i.s=r.s;classificar(i);i.lendo=!!(r.img&&i.p<75);tela();
+  if(i.lendo){try{i.s=await lerImg(r.img)}catch{i.semOcr=true}i.lendo=false;classificar(i);tela()}
+ }));
+ if(!refOk()&&!refMan){const c={};itens.forEach(i=>new Set(refs(i.s,1)).forEach(r=>c[r]=(c[r]||0)+1));const m=Object.entries(c).sort((a,b)=>b[1]-a[1]);if(m[0]&&(!m[1]||m[1][1]<m[0][1])){porRef(m[0][0]);aviso(`Processo ${m[0][0]} encontrado dentro dos documentos. Confira antes de salvar.`)}}
+ tela()}
+function classificar(i){if(i.man)return;const r=reconhecer(stemDe(i.f.name),i.s||'',pref());Object.assign(i,{t:r.t,p:r.p,w:r.w,alt:r.alt||[]})}
+function porRef(r){$('ref').value=r;mudouRef()}
+function mudouRef(){const v=$('ref').value;$('modal').textContent=refOk()?MODAL[v.slice(0,2)]:'';$('ref').classList.toggle('bad',v.length>9&&!refOk());itens.forEach(i=>i.lendo||classificar(i));procurar();tela()}
+$('ref').oninput=()=>{refMan=true;const e=$('ref'),a=e.value.toUpperCase().replace(/[^A-Z0-9]/g,''),l=a.slice(0,2).replace(/[^A-Z]/g,''),d=l.length===2?a.slice(2).replace(/\D/g,'').slice(0,6):'';e.value=l+(d?'-'+d.slice(0,2):'')+(d.length>2?'/'+d.slice(2):'');mudouRef()};
+
+const cita=i=>{if(!refOk())return'';const v=$('ref').value,rs=[...refs(i.f.name),...refs(i.s||'',1)];if(rs.length)return rs.includes(v)?'':rs[0];
+ const c=/(?<![A-Z0-9])(AI|MI|MR|ER|EM|EA)\d{4}(?!\d)/i.exec(i.f.name)?.[0].toUpperCase();return c&&c!==v.slice(0,2)+v.slice(-4)?c:''};
+/* ============ Tela ============ */
+function tela(){
+ const w=itens.length>0;$('drop').hidden=w||!$('fim').hidden;$('work').hidden=!w;$('novo').hidden=!w&&$('fim').hidden;
+ if(!w){$('prev').hidden=true;return}
+ nomear();
+ const falta=itens.filter(i=>!i.t&&!i.lendo).length,conf=itens.filter(i=>i.t&&(i.p<75||cita(i))).length,ler=itens.filter(i=>i.lendo).length;
+ $('tit').textContent=ler?`Lendo ${ler} de ${itens.length} documentos…`:falta?`Falta escolher o tipo de ${falta} documento${falta>1?'s':''}`:conf?`${conf} documento${conf>1?'s':''} para conferir`:`${itens.length} documento${itens.length>1?'s':''} no padrão do Sigraweb`;
+ for(const i of itens){if(!i.el)$('rows').append(i.el=linha(i));i.atual()}
+ const mudar=itens.filter(i=>!i.pronto).length;
+ $('salvar').disabled=ocupado||!refOk()||falta||ler||dirIn&&!mudar;$('zip').disabled=ocupado||!refOk()||falta||ler;
+ $('zip').hidden=!!dirIn;$('troca').hidden=!!dirIn||!temPasta;$('salvar').hidden=!dirIn&&!temPasta;$('zip').classList.toggle('pri',!temPasta);
+ $('troca').textContent=raiz?'Trocar pasta':'Escolher pasta';
+ $('salvar').textContent=dirIn?`Renomear ${mudar} arquivo${mudar===1?'':'s'}`:'Salvar na pasta';
+ const o=$('onde');o.replaceChildren();const R=$('ref').value.replace('/','-');
+ if(!refOk())o.append(el('b','','Digite o processo no topo da tela para salvar.'));
+ else if(dirIn)o.append('Os arquivos serão renomeados dentro de ',el('b','',dirIn.name),'.');
+ else if(!temPasta)o.append('Será baixado ',el('b','',R+'.zip'),'. Para salvar direto na pasta, use Chrome ou Edge.');
+ else if(!raiz)o.append('Na primeira vez, escolha a pasta onde ficam os processos. O sistema lembra dela.');
+ else if(achados.length>1){const s=el('select');s.setAttribute('aria-label','Pasta do processo');achados.forEach((a,k)=>{const p=el('option','',a.p);p.value=k;p.selected=a===alvo;s.append(p)});s.onchange=()=>{alvo=achados[s.value]};o.append('Há mais de uma pasta deste processo: ',s)}
+ else o.append(alvo?'Salvar em ':'Será criada a pasta ',el('b','',alvo?alvo.p:raiz.name+' › '+R));}
+function linha(i){
+ const r=el('div','row'),a=el('div'),b=el('div','q'),old=el('button','old',i.f.name),why=el('div','why'),cb=el('div','cb'),inp=el('input'),ul=el('ul'),nv=el('div','new'),tag=el('span','tag'),rm=el('button','lk','Retirar');
+ old.title='Ver o documento';inp.setAttribute('aria-label','Tipo do documento '+i.f.name);inp.setAttribute('role','combobox');inp.setAttribute('aria-expanded','false');inp.placeholder='Escolha o tipo';inp.autocomplete='off';ul.hidden=true;ul.setAttribute('role','listbox');
+ a.append(old,why);cb.append(inp,ul);b.append(cb,nv);r.append(a,b,tag,rm);
+ let k=0,ops=[];
+ const lista=q=>{const ps=norm(q).split(' ').filter(Boolean);ops=ps.length?TIPOS.filter(t=>ps.every(p=>BUSCA.get(t).includes(p))):[...new Set([...(i.t?[i.t]:[]),...(i.alt||[]),...TIPOS])];k=0;ul.replaceChildren(...ops.map((t,j)=>{const l=el('li','',t);l.setAttribute('role','option');l.onpointerdown=e=>{e.preventDefault();esc(t)};l.setAttribute('aria-selected',j===0);return l}));ul.classList.toggle('up',innerHeight-inp.getBoundingClientRect().bottom<310&&inp.getBoundingClientRect().top>300);ul.hidden=!ops.length;inp.setAttribute('aria-expanded',!ul.hidden)};
+ const fecha=()=>{ul.hidden=true;inp.setAttribute('aria-expanded','false');inp.value=i.t};
+ const esc=t=>{i.t=t;i.p=100;i.man=true;i.w='escolhido por você';aprender(stemDe(i.f.name),t);fecha();tela();const px=itens.find(z=>!z.t&&!z.lendo);if(px)px.foco()};
+ inp.onfocus=()=>{inp.select();lista('')};inp.oninput=()=>lista(inp.value);inp.onblur=fecha;
+ inp.onkeydown=e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(ul.hidden)return lista('');ul.children[k]?.setAttribute('aria-selected',false);k=(k+(e.key==='ArrowDown'?1:-1)+ops.length)%ops.length;ul.children[k].setAttribute('aria-selected',true);ul.children[k].scrollIntoView({block:'nearest'})}else if(e.key==='Enter'&&!ul.hidden&&ops[k]){e.preventDefault();esc(ops[k])}else if(e.key==='Escape')fecha()};
+ old.onclick=()=>ver(i);rm.onclick=()=>{itens=itens.filter(z=>z!==i);r.remove();if(sel===i)ver(null);if(!itens.length)dirIn=null;tela()};
+ i.foco=()=>inp.focus();
+ i.atual=()=>{const out=cita(i),st=i.lendo?['le','Lendo…']:!i.t?['no','Escolher']:i.pronto&&!out?['ok','Já certo']:i.p<75||out?['co','Conferir']:['ok','Pronto'];
+  r.className='row '+st[0]+(sel===i?' sel':'');tag.className='tag t-'+st[0];tag.textContent=st[1];if(document.activeElement!==inp)inp.value=i.t;inp.disabled=i.lendo;
+  nv.textContent=i.t?i.novo:'';
+  why.className='why'+(out?' w':'');why.textContent=out?`Atenção: o documento cita ${out}`:i.ig?`Conteúdo igual a ${i.ig}`:i.lendo?'':i.err&&!i.t?'Não consegui abrir o arquivo':i.semOcr&&!i.t?'Imagem não lida (sem internet)':i.t?'Reconhecido: '+i.w:'Não reconhecido'};
+ return r}
+let url;
+function ver(i){sel=i;if(url)URL.revokeObjectURL(url);url=null;const a=$('prev');while(a.children.length>1)a.lastChild.remove();a.hidden=!i;$('cols').classList.toggle('pv',!!i);
+ if(i){$('pvn').textContent=i.f.name;const e=ext(i.f.name).toLowerCase(),tp=e==='.pdf'?'application/pdf':/^\.(jpe?g|png|webp|bmp)$/.test(e)?'image/'+e.slice(1).replace('jpg','jpeg'):'';
+  if(tp){url=URL.createObjectURL(new Blob([i.f],{type:tp}));const v=el(e==='.pdf'?'iframe':'img');v.src=url+(e==='.pdf'?'#navpanes=0&view=FitH':'');if(e==='.pdf')v.title='Documento';else v.alt=i.f.name;a.append(v)}else a.append(el('p','','Sem visualização para este tipo de arquivo.'))}
+ itens.forEach(z=>z.atual?.())}
+$('pvx').onclick=()=>ver(null);
+
+/* ============ Pasta dos processos ============ */
+const db=()=>new Promise((ok,no)=>{const r=indexedDB.open('filesync',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onsuccess=()=>ok(r.result);r.onerror=no});
+const guardar=async v=>{try{const d=await db();d.transaction('k','readwrite').objectStore('k').put(v,'raiz')}catch{}};
+const recuperar=async()=>{try{const d=await db();return await new Promise(ok=>{const r=d.transaction('k').objectStore('k').get('raiz');r.onsuccess=()=>ok(r.result);r.onerror=()=>ok()})}catch{}};
+const pode=async(h,pedir)=>{if(!h.queryPermission)return true;const o={mode:'readwrite'};return await h.queryPermission(o)==='granted'||pedir&&await h.requestPermission(o)==='granted'};
+let vez=0;
+async function procurar(){ // acha a pasta do processo até 3 níveis abaixo, mesmo com o nome do cliente junto
+ const v=++vez;alvo=null;achados=[];if(!raiz||!refOk()||dirIn)return;
+ try{if(!await pode(raiz))return;const R=$('ref').value,a=[];
+  let nv=[{h:raiz,p:raiz.name}];if(refs(raiz.name).includes(R))a.push(nv[0]);
+  for(let d=0;d<3&&!a.length;d++){const px=[];for(const q of nv)for await(const h of q.h.values()){if(v!==vez)return;if(h.kind!=='directory'||h.name[0]==='.')continue;const z={h,p:q.p+' › '+h.name},rr=refs(h.name);if(rr.includes(R))a.push(z);else if(!rr.length)px.push(z)}nv=px}
+  if(v!==vez)return;achados=a;alvo=a[0]||null;tela()}catch{}}
+const escolher=async()=>{try{raiz=await showDirectoryPicker({id:'processos',mode:'readwrite'});guardar(raiz);await procurar();tela();return true}catch(e){if(e.name!=='AbortError')aviso('Não foi possível abrir essa pasta. Escolha outra.','er');return false}};
+$('troca').onclick=escolher;
+const nomesDe=async d=>{const m=new Map;for await(const h of d.values())m.set(lc(h.name),h);return m};
+async function gravar(d,n,f){const h=await d.getFileHandle(n,{create:true}),w=await h.createWritable();try{await w.write(f);await w.close()}catch(e){try{await w.abort()}catch{}try{await d.removeEntry(n)}catch{}throw e}
+ if((await h.getFile()).size!==f.size)throw Error('gravação incompleta');return h}
+
+$('salvar').onclick=async()=>{ocupado=true;tela();aviso('');
+ try{if(dirIn)await arrumar(itens.filter(i=>!i.pronto).map(i=>({de:i.f.name,para:i.novo})),dirIn,true);
+  else{if(!raiz&&!await escolher())return;if(!await pode(raiz,true))return aviso('Autorize o acesso à pasta para salvar.','er');
+   if(!alvo)await procurar();
+   const d=alvo?alvo.h:await raiz.getDirectoryHandle($('ref').value.replace('/','-'),{create:true}),cam=alvo?alvo.p:raiz.name+' › '+$('ref').value.replace('/','-');
+   const ex=await nomesDe(d),jaTem=[],feitos=[];
+   const porTam=new Map;for(const h of ex.values())if(h.kind==='file'){const s=(await h.getFile()).size;porTam.set(s,[...(porTam.get(s)||[]),h])}
+   for(const i of itens){for(const h of porTam.get(i.f.size)||[])if(await sha(await h.getFile())===i.h){i.ja=h.name;break}}
+   const todos=itens;itens=todos.filter(i=>!i.ja);nomear(new Set(ex.keys()));const lote=itens;itens=todos;
+   try{for(const i of lote){await gravar(d,i.novo,i.f);feitos.push(i.novo)}}catch(e){todos.filter(i=>feitos.includes(i.novo)&&!i.ja).forEach(i=>i.ja=i.novo);throw e}
+   todos.forEach(i=>i.ja&&jaTem.push(i.ja));
+   fim(`${feitos.length} arquivo${feitos.length===1?' salvo':'s salvos'} em ${cam}`,feitos,jaTem.length?`Já estava${jaTem.length>1?'m':''} na pasta, com o mesmo conteúdo: ${jaTem.join(', ')}.`:'Os arquivos originais continuam onde estavam.')}
+ }catch(e){aviso('Não terminou de salvar: '+(e.message||e.name)+'. Nada foi sobrescrito. Tente de novo.','er')}
+ finally{ocupado=false;tela()}};
+
+async function arrumar(lista,d,volta){ // copia, confere o tamanho e só então apaga o nome antigo
+ if(!await pode(d,true))throw Error('acesso à pasta não autorizado');
+ const pend=lista.map(x=>({...x,at:x.de})),feitos=[],tem=await nomesDe(d),ir=async(p,n)=>{const f=await(await d.getFileHandle(p.at)).getFile();await gravar(d,n,f);await d.removeEntry(p.at);tem.delete(lc(p.at));tem.set(lc(n),1);p.at=n};
+ const alheio=new Set(tem.keys());pend.forEach(p=>alheio.delete(lc(p.de)));
+ for(const p of pend)if(alheio.has(lc(p.para)))throw Error(`já existe "${p.para}" na pasta; abra a pasta de novo`);
+ try{while(pend.length){let k=pend.findIndex(p=>!tem.has(lc(p.para)));if(k<0){await ir(pend[0],`~filesync-${Date.now()}${ext(pend[0].de)}`);continue}
+  const[p]=pend.splice(k,1);await ir(p,p.para);feitos.push(p)}}
+ catch(e){for(const p of pend)if(p.at!==p.de)try{await ir(p,p.de)}catch{}
+  const n=feitos.length;fim(`Parou no meio: ${n} de ${lista.length} renomeados`,feitos.map(p=>p.para),`Motivo: ${e.message||e.name}. Feche o arquivo se ele estiver aberto e solte a pasta de novo para continuar.`,n?()=>arrumar(feitos.map(p=>({de:p.para,para:p.de})),d,false):null);return}
+ fim(volta?`${feitos.length} arquivo${feitos.length===1?' renomeado':'s renomeados'} em ${d.name}`:'Nomes antigos restaurados',feitos.map(p=>volta?`${p.de} → ${p.para}`:p.para),'',volta?()=>arrumar(feitos.map(p=>({de:p.para,para:p.de})),d,false):null)}
+
+function limpar(){itens.forEach(i=>i.el?.remove());itens=[];dirIn=null;alvo=null;achados=[];ver(null);refMan=false;$('ref').value='';$('modal').textContent='';$('ref').classList.remove('bad')}
+function fim(t,l,obs,desf){limpar();const s=$('fim');s.replaceChildren(el('h2','',t));if(obs)s.append(el('p','',obs));const u=el('ul');l.forEach(x=>u.append(el('li','',x)));s.append(u);const b=el('div','bar'),n=el('button','pri','Próximo processo');n.onclick=novo;b.append(n);
+ if(desf){const z=el('button','','Desfazer');z.onclick=async()=>{z.disabled=true;try{await desf()}catch(e){aviso('Não foi possível desfazer: '+e.message,'er')}};b.append(z)}s.append(b);s.hidden=false;tela()}
+const novo=()=>{if(ocupado)return;limpar();$('fim').hidden=true;aviso('');tela();$('ref').focus()};
+$('novo').onclick=novo;
+
+/* ============ ZIP (sem biblioteca) ============ */
+const TB=Uint32Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xEDB88320^n>>>1:n>>>1;return n>>>0});
+const crc=b=>{let c=~0;for(const x of b)c=TB[(c^x)&255]^c>>>8;return~c>>>0};
+async function zipar(l){const P=[],C=[];let o=0;const d=new Date,dt=(d.getFullYear()-1980<<9|d.getMonth()+1<<5|d.getDate())<<16|d.getHours()<<11|d.getMinutes()<<5|d.getSeconds()>>1;
+ for(const i of l){const b=new Uint8Array(await i.f.arrayBuffer()),n=new TextEncoder().encode(i.novo),c=crc(b),h=(ce)=>{const v=new DataView(new ArrayBuffer(ce?46:30));let p=0;const w=(x,s)=>{s===2?v.setUint16(p,x,true):v.setUint32(p,x,true);p+=s};
+  w(ce?0x02014b50:0x04034b50,4);if(ce)w(20,2);w(20,2);w(0x800,2);w(0,2);w(dt>>>0,4);w(c,4);w(b.length,4);w(b.length,4);w(n.length,2);w(0,2);if(ce){w(0,2);w(0,2);w(0,2);w(0,4);w(o,4)}return v.buffer};
+  P.push(h(0),n,b);C.push(h(1),n);o+=30+n.length+b.length}
+ const cs=C.reduce((a,x)=>a+x.byteLength,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,l.length,true);e.setUint16(10,l.length,true);e.setUint32(12,cs,true);e.setUint32(16,o,true);
+ return new Blob([...P,...C,e.buffer],{type:'application/zip'})}
+$('zip').onclick=async()=>{ocupado=true;tela();try{nomear();const R=$('ref').value.replace('/','-'),a=el('a'),u=URL.createObjectURL(await zipar(itens));a.href=u;a.download=R+'.zip';a.click();setTimeout(()=>URL.revokeObjectURL(u),60000);fim(`${R}.zip baixado`,itens.map(i=>i.novo),'Os arquivos originais continuam onde estavam.')}catch(e){aviso('Não foi possível gerar o ZIP: '+e.message,'er')}finally{ocupado=false;tela()}};
+
+/* ============ Entrada ============ */
+$('pick').onclick=$('mais').onclick=()=>$('f').click();
+$('f').onchange=()=>{const l=[...$('f').files];$('f').value='';if(dirIn)return aviso('Termine de arrumar esta pasta antes de adicionar outros arquivos.');adicionar(l)};
+async function abrirPasta(d){if(itens.length)return aviso('Salve ou use "Novo processo" antes de abrir uma pasta.');
+ const l=[];for await(const h of d.values())if(h.kind==='file')l.push({f:await h.getFile(),fh:h});dirIn=d;await adicionar(l,d.name)}
+$('pasta').hidden=!temPasta;
+$('pasta').onclick=async()=>{try{await abrirPasta(await showDirectoryPicker({id:'arrumar',mode:'readwrite'}))}catch(e){if(e.name!=='AbortError')aviso('Não foi possível abrir essa pasta.','er')}};
+let dd=0;addEventListener('dragenter',e=>{e.preventDefault();dd++;document.body.classList.add('over')});addEventListener('dragleave',()=>{if(--dd<=0){dd=0;document.body.classList.remove('over')}});addEventListener('dragover',e=>e.preventDefault());
+addEventListener('drop',async e=>{e.preventDefault();dd=0;document.body.classList.remove('over');if(ocupado)return;
+ const its=[...e.dataTransfer.items].filter(i=>i.kind==='file'),pastas=its.filter(i=>i.webkitGetAsEntry?.()?.isDirectory),hs=pastas.map(i=>i.getAsFileSystemHandle?.()),fs=its.filter(i=>!pastas.includes(i)).map(i=>i.getAsFile()).filter(Boolean);
+ if(pastas.length){if(pastas.length>1||fs.length)return aviso('Solte uma pasta por vez, ou só os arquivos.');const h=await hs[0];return h?abrirPasta(h):aviso('Este navegador não abre pastas. Use Chrome ou Edge, ou solte os arquivos.')}
+ if(dirIn)return aviso('Termine de arrumar esta pasta antes de adicionar outros arquivos.');
+ if(fs.length)adicionar(fs)});
+addEventListener('beforeunload',e=>{if(itens.length)e.preventDefault()});
+recuperar().then(h=>{if(h&&temPasta){raiz=h;procurar();tela()}});
+tela();$('ref').focus();
+window.__fs={reconhecer,TIPOS,UNICO,ASSUNTO,abrirPasta,setRaiz:h=>{raiz=h;return procurar()}};
+}
+</script></body></html>
