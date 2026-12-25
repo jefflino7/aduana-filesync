@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Aduana FileSync ⇄ Sigraweb
 // @namespace    jl-sistemas
-// @version      1.0.0
+// @version      1.1.0
 // @description  Solte todos os documentos no processo: reconhece o tipo, dá o nome padrão e anexa de uma vez.
 // @author       JL Sistemas
 // @homepageURL  https://jefflino7.github.io/aduana-filesync/
@@ -13,7 +13,7 @@
 // @noframes
 // ==/UserScript==
 (()=>{'use strict';
-if(window.__filesync)return;window.__filesync='1.0.0';
+if(window.__filesync)return;window.__filesync='1.1.0';
 /*MOTOR1*/
 /* ============ Bibliotecas: só carregam no primeiro uso, com versão e assinatura conferidas ============ */
 const CDN='https://cdn.jsdelivr.net/npm/';
@@ -38,10 +38,10 @@ const FAT='Fatura Comercial',ROM='Romaneio de Carga (packing list)';
 const COMNUM=[FAT,ROM,CONH]; // estes levam o número do documento; os outros levam o nome padrão
 
 function numeroDe(i,p){
- const st=stemDe(i.f.name),tx=i.s||'';
- if(SIGRA.test(st)&&tipoBaixado(st)===i.t){const m=SIGRA.exec(st)[1].slice(i.t.length).replace(/^ - /,'').trim();if(m&&COMNUM.includes(i.t)&&/\d/.test(m))return m}
+ let st=stemDe(i.f.name);const tx=i.s||'';
+ if(SIGRA.test(st)&&tipoBaixado(st)===i.t)st=SIGRA.exec(st)[1].slice(i.t.length).replace(/^ - /,'').trim(); // arquivo baixado do Sigraweb: sobra só o número
  if(i.t===CONH&&p.docCarga&&dig(p.docCarga).length>4&&dig(st+' '+tx.slice(0,9000)).includes(dig(p.docCarga)))return p.docCarga;
- const nome=/scan|digitaliza|whats|img[_ -]?\d|image|^doc(umento)?[ _-]?\(?\d{0,3}\)?$/i.test(st)?'':(limpaRef(st).replace(/\b\d{2}[ .-]\d{2}[ .-]\d{4}\b|\b\d{4}-\d{2}-\d{2}\b/g,' ').match(/[A-Z0-9\/.-]*\d{4,}[A-Z0-9\/.-]*/i)||[''])[0].replace(/^[.\/-]+|[.\/-]+$/g,'');
+ const nome=/scan|digitaliza|whats|img[_ -]?\d|image|^doc(umento)?[ _-]?\(?\d{0,3}\)?$/i.test(st)?'':(limpaRef(st).replace(/\d{4}-\d{2}-\d{2}T[\d_:. -]*/g,' ').replace(/\b\d{2}[ .-]\d{2}[ .-]\d{4}\b|\b\d{4}-\d{2}-\d{2}\b/g,' ').match(/[A-Z0-9\/.-]*\d{4,}[A-Z0-9\/.-]*/i)||[''])[0].replace(/^[.\/-]+|[.\/-]+$/g,'');
  const rx=i.t===FAT?/(?:INVOICE|FATURA)\s*(?:N(?:O|R|UMBER|[º°])?)?\s*[.:#]*\s*([A-Z0-9][A-Z0-9\/.-]{2,24})/gi:i.t===ROM?/(?:PACKING LIST|ROMANEIO|INVOICE)\s*(?:N(?:O|R|UMBER|[º°])?)?\s*[.:#]*\s*([A-Z0-9][A-Z0-9\/.-]{2,24})/gi:/(?:B\/?L|WAYBILL|AWB|CRT)\s*(?:N(?:O|R|UMBER|[º°])?)?\s*[.:#]*\s*([A-Z0-9][A-Z0-9 -]{5,18}\d)/gi;
  const n=nome||[...tx.slice(0,6000).matchAll(rx)].map(m=>m[1].trim()).find(x=>/\d{2}/.test(x))||'';
  return i.t===ROM&&n&&nome?'PL_'+n:n}
@@ -93,14 +93,15 @@ const aviso=(t,e)=>{$('fa').hidden=!t;$('fa').textContent=t||'';$('fa').classNam
 const suf=()=>{const c=codigo(P);return c?c.slice(0,2)+c.slice(-4):seguro(String(P.codigo||P.id))};
 const padrao=t=>seguro(t)+'-'+suf();
 const docs=()=>P.documentos||[];
+const oficial=t=>PORNOME.get(norm(t||''))||t||''; // BL e CONHECIMENTO DE EMBARQUE = Conhecimento de Embarque
 
 function nomear(){ // título no Sigraweb e nome do arquivo, sem repetir
  const tit=new Set(docs().map(d=>lc(d.numero))),arq=new Set;
  for(const i of itens){i.dup='';i.falta=false;if(!i.t){i.num='';i.arq='';continue}
-  const b=padrao(i.t),e=ext(i.f.name).toLowerCase();let k=1,a=b+e;while(arq.has(lc(a)))a=`${b}(${++k})${e}`;if(!i.fora)arq.add(lc(a));i.arq=a;
+  const b=padrao(i.t),e=ext(i.f.name).toLowerCase(),ja=docs().filter(d=>oficial(d.tipo)===i.t).length;let k=ja+1,a=(k>1?`${b}(${k})`:b)+e;while(arq.has(lc(a)))a=`${b}(${++k})${e}`;if(!i.fora)arq.add(lc(a));i.arq=a;
   if(!i.numMan){if(COMNUM.includes(i.t))i.num=numeroDe(i,P).slice(0,50)||(i.t===CONH?b:'');else{let k=1;const q=/OUTROS$/i.test(i.t)&&!SIGRA.test(stemDe(i.f.name))&&norm(stemDe(i.f.name))!==norm(i.t)?limpaRef(stemDe(i.f.name)).replace(/ +/g,' ').trim().slice(0,38)+'-'+suf():b;i.num=q.slice(0,50);while(tit.has(lc(i.num)))i.num=q.slice(0,46)+`(${++k})`;if(k>1&&docs().some(d=>lc(d.numero)===lc(q)))i.dup='Já existe um deste tipo no processo'}}
   i.falta=!i.num.trim();
-  if(COMNUM.includes(i.t)&&i.num&&docs().some(d=>lc(d.tipo)===lc(i.t)&&lc(d.numero)===lc(i.num))){i.dup='Já está no processo com este número';if(i.fora==null)i.fora=true}
+  if(COMNUM.includes(i.t)&&i.num&&docs().some(d=>oficial(d.tipo)===i.t&&(lc(d.numero)===lc(i.num)||dig(i.num).length>4&&dig(d.numero).includes(dig(i.num))))){i.dup='Já está no processo com este número';if(i.fora==null)i.fora=true}
   else if(!i.dupMan&&i.fora&&!i.dup)i.fora=null;
   if(!i.fora){if(tit.has(lc(i.num))&&!i.dup)i.dup='Número repetido';tit.add(lc(i.num))}}}
 const cita=i=>{const v=codigo(P);if(!v)return'';const rs=[...refs(i.f.name),...refs(i.s||'',1)];if(rs.length)return rs.includes(v)?'':rs[0];const c=/(?<![A-Z0-9])(AI|MI|MR|ER|EM|EA)\d{4}(?!\d)/i.exec(i.f.name)?.[0].toUpperCase();return c&&c!==suf()?c:''};
@@ -179,6 +180,41 @@ $('fp').onclick=async()=>{const b=$('fp');b.disabled=true;try{
  $('fgt').textContent=`${n} cópia${n===1?' salva':'s salvas'} em ${ach?ach.p:raiz.name+' › '+nome}${j?`. ${j} já estava${j>1?'m':''} na pasta.`:''}`;b.hidden=true
  }catch(e){$('fgt').textContent=e.name==='AbortError'?'':'Não foi possível salvar na pasta: '+(e.message||e.name)}b.disabled=false};
 
+/* ============ Baixar já com o nome padrão ============
+   O Sigraweb monta o nome do download (tipo - número - código - processo) e ignora o nome enviado no anexo.
+   Todo download passa por DownloadService.download; aqui só o nome muda, nunca o conteúdo. Em dúvida, segue o original. */
+let clicado=null;
+const nomeDoc=(d,s,p)=>{const t=oficial(d.tipo),c=codigo(p);if(!t||!c)return'';const id=x=>+(x.id||x._id||0),k=(s.documentos||[]).filter(x=>oficial(x.tipo)===t).sort((a,b)=>id(a)-id(b)).indexOf(d)+1;return seguro(t)+'-'+c.slice(0,2)+c.slice(-4)+(k>1?`(${k})`:'')};
+function zipRenomeado(u,novo){ // reescreve só os nomes dentro do ZIP
+ const v=new DataView(u.buffer,u.byteOffset,u.length);let e=u.length-22;while(e>=0&&v.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw Error('zip');
+ const n=v.getUint16(e+10,true),cd=v.getUint32(e+16,true);if(n===65535||cd===0xffffffff)throw Error('zip64');
+ const L=[];for(let p=cd,i=0;i<n;i++){if(v.getUint32(p,true)!==0x02014b50)throw Error('zip');const a=v.getUint16(p+28,true),x=v.getUint16(p+30,true),c=v.getUint16(p+32,true),nb=u.subarray(p+46,p+46+a),f=v.getUint16(p+8,true);
+  L.push({c:u.slice(p,p+46),o:v.getUint32(p+42,true),nome:new TextDecoder('utf-8').decode(nb)});p+=46+a+x+c}
+ const lim=L.map(x=>x.o).concat(cd).sort((a,b)=>a-b),us=new Set,P1=[],P2=[];let pos=0;
+ for(const x of L){if(v.getUint32(x.o,true)!==0x04034b50)throw Error('zip');
+  const m=/^(.*\/)?([^\/]*)$/.exec(x.nome),ex=ext(m[2]);let b=novo(m[2]),nm=x.nome;if(b){let k=1;nm=(m[1]||'')+b+ex;while(us.has(lc(nm)))nm=(m[1]||'')+`${b}_${++k}${ex}`}us.add(lc(nm));
+  const ds=x.o+30+v.getUint16(x.o+26,true)+v.getUint16(x.o+28,true),df=lim[lim.indexOf(x.o)+1],nb=new TextEncoder().encode(nm),lh=u.slice(x.o,x.o+30),a=new DataView(lh.buffer),c=new DataView(x.c.buffer);
+  a.setUint16(6,a.getUint16(6,true)|2048,true);a.setUint16(26,nb.length,true);a.setUint16(28,0,true);
+  c.setUint16(8,c.getUint16(8,true)|2048,true);c.setUint16(28,nb.length,true);c.setUint16(30,0,true);c.setUint16(32,0,true);c.setUint32(42,pos,true);
+  const dados=u.subarray(ds,df);P1.push(lh,nb,dados);P2.push(x.c,nb);pos+=30+nb.length+dados.length}
+ const tc=P2.reduce((s,x)=>s+x.length,0),f=new DataView(new ArrayBuffer(22));f.setUint32(0,0x06054b50,true);f.setUint16(8,n,true);f.setUint16(10,n,true);f.setUint32(12,tc,true);f.setUint32(16,pos,true);
+ const r=new Uint8Array(pos+tc+22);let q=0;for(const x of[...P1,...P2,new Uint8Array(f.buffer)]){r.set(x,q);q+=x.length}return r}
+const deB64=t=>{const b=atob(t),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
+const paraB64=u=>{const p=[];for(let i=0;i<u.length;i+=0x6000)p.push(btoa(String.fromCharCode.apply(null,u.subarray(i,i+0x6000))));return p.join('')};
+function renomeado(a,nome){
+ const c=ctl(),cl=clicado;clicado=null;if(!c||!a||!a.conteudoBase64||!codigo(c.p))return null;
+ const ds=c.s.documentos||[],bruto=String(a.nome||nome||'');
+ if(/\.zip$/i.test(bruto)||/\.zip$/i.test(nome||'')){
+  const z=zipRenomeado(deB64(a.conteudoBase64),n=>{const m=/ - (\d+) - (\d+)$/.exec(stemDe(n));if(!m||+m[2]!==+c.p.id)return'';const d=ds.find(x=>+(x.id||0)===+m[1]||+(x._id||0)===+m[1]);return d?nomeDoc(d,c.s,c.p):''});
+  return[{...a,conteudoBase64:paraB64(z),tamanho:z.length},nome]}
+ const st=lc(stemDe(bruto).replace(new RegExp('^'+c.p.id+'_'),'')),ig=bruto.startsWith(c.p.id+'_')?ds.filter(d=>d.id&&lc(d.numero)===st):[];
+ const d=cl&&Date.now()-cl.em<60000&&(cl.d.readOnly||!ig.length||ig.includes(cl.d))?cl.d:ig.length===1?ig[0]:null,b=d&&nomeDoc(d,c.s,c.p);
+ return b?[a,b+(ext(bruto)||ext(nome||'')).toLowerCase()]:null}
+function ligarDownload(c){
+ if(c.s.baixar&&!c.s.baixar.__fs){const o=c.s.baixar,f=function(d){clicado={d,em:Date.now()};return o.apply(this,arguments)};f.__fs=1;c.s.baixar=f}
+ const D=$svc('DownloadService');if(D.download.__fs)return;const o=D.download;
+ const f=function(a,t,nome){if(!this._captura)try{const r=renomeado(a,nome);if(r)return o.call(this,r[0],t,r[1])}catch(e){console.error('[FileSync] download sem renomear:',e)}return o.apply(this,arguments)};f.__fs=1;D.download=f}
+
 /* ============ Entrada ============ */
 const fechar=()=>{if(env)return;V.hidden=true;itens=[];feitos=[];$('fr').replaceChildren()};
 $('fx').onclick=$('fz').onclick=fechar;$('fm').onclick=()=>$('fi').click();$('fi').onchange=()=>{const l=[...$('fi').files];$('fi').value='';if(l.length)abrir(l)};
@@ -195,7 +231,7 @@ addEventListener('drop',async e=>{if(!nosso(e))return some();e.preventDefault();
  for(const{d,f}of it){if(!d?.isDirectory){if(f)l.push(f);continue}const rd=d.createReader();let p;do{p=await new Promise((ok,no)=>rd.readEntries(ok,no));for(const x of p)if(x.isFile)l.push(await new Promise((ok,no)=>x.file(ok,no)))}while(p.length)}
  if(l.length)abrir(l)},true);
 addEventListener('beforeunload',e=>{if(env)e.preventDefault()});
-function botao(){if(!host.isConnected)document.body.append(host);const c=ctl();if(!c||c.e.querySelector('#fs-faixa'))return;
+function botao(){if(!host.isConnected)document.body.append(host);const c=ctl();if(!c)return;try{ligarDownload(c)}catch(e){console.error('[FileSync]',e)}if(c.e.querySelector('#fs-faixa'))return;
  const f=el('button','btn btn-default');f.id='fs-faixa';f.type='button';f.style.cssText='display:block;width:100%;margin:10px 0;padding:16px;border:2px dashed #7a5be0;background:#f6f3ff;color:#2b0a8f;font-weight:600;white-space:normal';f.textContent='FileSync: solte aqui todos os documentos, ou clique para escolher';f.onclick=()=>$('fi').click();const h=c.e.querySelector('h3');h?h.after(f):c.e.prepend(f)}
 setInterval(botao,1200);botao();
 })();
